@@ -101,6 +101,65 @@ This allows aggregating statistics for parameterized routes.
 
 - `APIMON_PORT`: Port for the proxy server (default: 8080)
 - `APIMON_DB_PATH`: Path to database file
+- `APIMON_LISTEN_HOST`: Proxy listen host (default: `127.0.0.1`, set to `0.0.0.0` for Docker)
+
+## Docker
+
+### Quick start with Docker Compose
+
+You'll need 4 terminals:
+
+**Terminal 1 — start your API server** (or use the built-in dummy API for testing):
+```bash
+uv run python scripts/dummy_api.py
+```
+
+**Terminal 2 — build and start the apimon proxy:**
+```bash
+docker compose up --build
+```
+The proxy starts on `http://localhost:8080` and forwards to your API on port 3000. On Mac/Windows `host.docker.internal` resolves to your host machine automatically. On Linux, `extra_hosts: host-gateway` in `docker-compose.yml` handles it.
+
+**Terminal 3 — send requests through the proxy** (or use the simulator):
+```bash
+uv run --with requests python scripts/simulate_requests.py
+```
+
+**Terminal 4 — view analytics after traffic accumulates:**
+```bash
+docker compose run --rm apimon apimon --db-path /data/apimon.db dashboard
+docker compose run --rm apimon apimon --db-path /data/apimon.db stats
+docker compose run --rm apimon apimon --db-path /data/apimon.db suggestions
+```
+
+### Targeting a different host or port
+
+Edit the `command` in `docker-compose.yml`:
+
+```yaml
+command: apimon --db-path /data/apimon.db proxy --target-host my-api.internal --target-port 8000
+```
+
+### Build and run with plain Docker
+
+```bash
+docker build -f cicd/Dockerfile -t apimon .
+
+docker run -d \
+  -p 8080:8080 \
+  -v apimon-data:/data \
+  -e APIMON_LISTEN_HOST=0.0.0.0 \
+  --add-host host.docker.internal:host-gateway \
+  apimon apimon --db-path /data/apimon.db proxy --target-host host.docker.internal --target-port 3000
+```
+
+### Data persistence
+
+The SQLite database is stored in a Docker volume (`apimon-data`) mounted at `/data` inside the container. All analytics data survives container restarts. To wipe it:
+
+```bash
+docker compose down -v
+```
 
 ## Development
 

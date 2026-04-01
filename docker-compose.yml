@@ -1,0 +1,20 @@
+services:
+  apimon:
+    build:
+      context: .
+      dockerfile: cicd/Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - apimon-data:/data
+    environment:
+      - APIMON_LISTEN_HOST=0.0.0.0
+      - APIMON_DB_PATH=/data/apimon.db
+    # Change --target-host and --target-port to point at your API server.
+    # On Mac/Windows use host.docker.internal; on Linux use the host's IP or --network host.
+    command: apimon --db-path /data/apimon.db proxy --target-host host.docker.internal --target-port 3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  apimon-data:
