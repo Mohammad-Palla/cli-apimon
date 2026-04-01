@@ -279,6 +279,7 @@ def create_proxy_server(
     target_host: str,
     target_port: int,
     listen_port: int = 8080,
+    listen_host: str = "127.0.0.1",
     db_path: str = "apimon.db",
 ) -> ProxyServer:
     """Create a proxy server instance."""
@@ -286,6 +287,7 @@ def create_proxy_server(
         target_host=target_host,
         target_port=target_port,
         listen_port=listen_port,
+        listen_host=listen_host,
         db_path=db_path,
     )
     return ProxyServer(config)

@@ -49,15 +49,22 @@ def cli(ctx, db_path):
 @click.option("--target-host", default="localhost", help="Target API server host")
 @click.option("--target-port", default=3000, help="Target API server port")
 @click.option("--port", "-p", default=8080, help="Proxy listen port")
+@click.option(
+    "--listen-host",
+    default=None,
+    envvar="APIMON_LISTEN_HOST",
+    help="Proxy listen host (default: 127.0.0.1, use 0.0.0.0 for Docker)",
+)
 @click.option("--db-path", default=None, help="Database path (overrides global)")
 @click.pass_context
-def proxy(ctx, target_host, target_port, port, db_path):
+def proxy(ctx, target_host, target_port, port, listen_host, db_path):
     """Start the API proxy server for monitoring."""
     path = db_path or ctx.obj.get("db_path", "apimon.db")
+    host = listen_host or "127.0.0.1"
 
     console.print(f"[cyan]Starting apimon proxy...[/cyan]")
     console.print(f"  Target: http://{target_host}:{target_port}")
-    console.print(f"  Listen: http://127.0.0.1:{port}")
+    console.print(f"  Listen: http://{host}:{port}")
     console.print(f"  Database: {path}")
     console.print("")
 
@@ -65,6 +72,7 @@ def proxy(ctx, target_host, target_port, port, db_path):
         target_host=target_host,
         target_port=target_port,
         listen_port=port,
+        listen_host=host,
         db_path=path,
     )
 
